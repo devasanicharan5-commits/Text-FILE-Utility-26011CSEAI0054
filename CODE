@@ -1,0 +1,177 @@
+#include <stdio.h>
+
+void copy_file(void) {
+    char src_name[256], dst_name[256];
+    char line[1024];
+    FILE *src, *dst;
+
+    printf("Enter source file: ");
+    scanf("%255s", src_name);
+    printf("Enter destination file: ");
+    scanf("%255s", dst_name);
+
+    src = fopen(src_name, "r");
+    if (src == NULL) {
+        printf("Error: Could not open source file.\n");
+        return;
+    }
+
+    dst = fopen(dst_name, "w");
+    if (dst == NULL) {
+        printf("Error: Could not open destination file.\n");
+        fclose(src);
+        return;
+    }
+
+    while (fgets(line, sizeof(line), src) != NULL) {
+        if (fputs(line, dst) == EOF) {
+            printf("Error: Failed while writing to file.\n");
+            fclose(src);
+            fclose(dst);
+            return;
+        }
+    }
+
+    if (ferror(src)) {
+        printf("Error: Failed while reading from file.\n");
+        fclose(src);
+        fclose(dst);
+        return;
+    }
+
+    fclose(src);
+    fclose(dst);
+    printf("File copied successfully.\n");
+}
+
+void merge_files(void) {
+    int n, i;
+    char src_name[256], dst_name[256];
+    char line[1024];
+    FILE *src, *dst;
+
+    printf("How many files to merge (2 or more): ");
+    if (scanf("%d", &n) != 1 || n < 2) {
+        printf("Error: Enter a number 2 or greater.\n");
+        return;
+    }
+
+    printf("Enter destination file: ");
+    scanf("%255s", dst_name);
+
+    dst = fopen(dst_name, "w");
+    if (dst == NULL) {
+        printf("Error: Could not open destination file.\n");
+        return;
+    }
+
+    for (i = 1; i <= n; i++) {
+        printf("Enter source file %d: ", i);
+        scanf("%255s", src_name);
+
+        src = fopen(src_name, "r");
+        if (src == NULL) {
+            printf("Error: Could not open %s.\n", src_name);
+            fclose(dst);
+            return;
+        }
+
+        while (fgets(line, sizeof(line), src) != NULL) {
+            if (fputs(line, dst) == EOF) {
+                printf("Error: Failed while writing to destination file.\n");
+                fclose(src);
+                fclose(dst);
+                return;
+            }
+        }
+
+        if (ferror(src)) {
+            printf("Error: Failed while reading %s.\n", src_name);
+            fclose(src);
+            fclose(dst);
+            return;
+        }
+
+        fclose(src);
+    }
+
+    fclose(dst);
+    printf("Files merged successfully.\n");
+}
+
+void number_lines(void) {
+    char src_name[256], dst_name[256];
+    char line[1024];
+    int line_num = 1;
+    FILE *src, *dst;
+
+    printf("Enter source file: ");
+    scanf("%255s", src_name);
+    printf("Enter destination file: ");
+    scanf("%255s", dst_name);
+
+    src = fopen(src_name, "r");
+    if (src == NULL) {
+        printf("Error: Could not open source file.\n");
+        return;
+    }
+
+    dst = fopen(dst_name, "w");
+    if (dst == NULL) {
+        printf("Error: Could not open destination file.\n");
+        fclose(src);
+        return;
+    }
+
+    while (fgets(line, sizeof(line), src) != NULL) {
+        if (fprintf(dst, "%d: %s", line_num, line) < 0) {
+            printf("Error: Failed while writing to file.\n");
+            fclose(src);
+            fclose(dst);
+            return;
+        }
+        line_num++;
+    }
+
+    if (ferror(src)) {
+        printf("Error: Failed while reading from file.\n");
+        fclose(src);
+        fclose(dst);
+        return;
+    }
+
+    fclose(src);
+    fclose(dst);
+    printf("Line-numbered file created successfully.\n");
+}
+
+int main(void) {
+    int choice;
+
+    printf("1. Copy file\n");
+    printf("2. Merge files\n");
+    printf("3. Line-numbered copy\n");
+    printf("4. Exit\n");
+
+    while (1) {
+        printf("\nEnter choice (1-4): ");
+        if (scanf("%d", &choice) != 1) {
+            break;
+        }
+
+        if (choice == 1) {
+            copy_file();
+        } else if (choice == 2) {
+            merge_files();
+        } else if (choice == 3) {
+            number_lines();
+        } else if (choice == 4) {
+            printf("Exiting.\n");
+            break;
+        } else {
+            printf("Invalid choice.\n");
+        }
+    }
+
+    return 0;
+}
